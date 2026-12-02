@@ -1,0 +1,66 @@
+{% load static %}
+{% include 'Inc/header.html' %}
+
+<div class="container">
+ <h1>Formulario Insertar Proveedores</h1>
+  <div class="container text-center">
+   <form action="" method="post">
+    {% csrf_token %}
+   <div class="row align-items-center">
+        
+    <div class="col-6">
+     <div class="form-floating mb-3">
+      <input type="text" class="form-control" id="floatingInput" placeholder="name@example.com" name="nombre"
+       value="{{nombre}}" required>
+     <label for="floatingInput">Nombre:</label>
+    </div>
+    <div class="form-floating">
+     <input type="text" class="form-control" id="floatingPassword" placeholder="Dirección" name="direccion"
+      value="{{direccion}}" required>
+     <label for="floatingPassword">Dirección:</label>
+    </div>
+  </div>
+
+    <div class="col-6">
+     <div class="form-floating mb-3">
+      <input type="text" class="form-control" id="floatingInput" placeholder="Nit" name="nit" value="{{nit}}">
+      <label for="floatingInput">Nit:</label>
+    </div>
+    <div class="form-floating">
+     <input type="Email" class="form-control" id="floatingPassword" placeholder="name@example.com" name="email"
+     value="{{email}}">
+    <label for="floatingPassword">Email:</label>
+   </div>
+ </div>
+</div>
+
+<br>
+ <div class="col-12">
+  <div class="form-floating">
+   <input type="text" class="form-control" id="floatingInput" placeholder="Nit" name="observaciones"
+    value="{{observaciones}}">
+   <label for="floatingInput">Observaciones:</label>
+ </div>
+</div>
+
+<h5>{{mensa}}</h5>
+<br>
+   <div class="col-12">
+    <div class="form-floating mb-3 ">
+     <button type="submit" class="btn btn-primary">registrar</button>
+    </div>
+  </div>
+</div>
+
+</form>
+</div>
+
+
+
+
+
+
+
+</div>
+
+{% include 'Inc/footer.html' %}

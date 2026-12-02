@@ -1,0 +1,58 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'Css/bootstrap.css' %}">
+    <link rel="stylesheet" href="{% static 'Css/bootstrap.css.map' %}">
+    <link rel="stylesheet" href="{% static 'Css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'Css/font-awesome.min.css' %}">
+    <link rel="stylesheet" href="{% static 'Css/bootstrap-icons.css' %}">
+    <title>Proyecto Dos</title>
+</head>
+                    <body>
+                        <nav class="navbar navbar-expand-lg bg-body-tertiary">
+                        <div class="container-fluid">
+                        <a class="navbar-brand" href="/">tornazul pinturas</a>
+                        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarScroll" aria-controls="navbarScroll" aria-expanded="false" aria-
+                    label="Toggle navigation">
+
+                        <span class="navbar-toggler-icon"></span>
+                        </button>
+                        <div class="collapse navbar-collapse" id="navbarScroll">
+                        <ul class="navbar-nav me-auto my-2 my-lg-0 navbar-nav-scroll" style="--bs-scroll-height: 100px;">
+
+                            <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Proveedor
+                            </a>
+                            <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/Proveedor/insertar">Insertar proveedor</a></li>
+                            <li><a class="dropdown-item" href="/Proveedor/mostrar">Mostrar proveedor</a></li>
+                            </ul>
+                        </li>
+
+
+                    <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    Productos
+                        </a>
+                    <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="/Producto/insertar">Insertar producto</a></li>
+                    <li><a class="dropdown-item" href="/Producto/mostrar">Mostrar producto</a></li>
+                    
+                        </ul>
+                     </li>
+                     <li class="nav-item">
+                      <a class="nav-link" href="/User/login">Login</a>
+                     </li>
+                     <li class="nav-item">
+                     <a class="nav-link" href="/User/salir">Salir</a>
+                     </li>
+
+                   </ul>
+              </div>
+             </div>
+            </nav>
