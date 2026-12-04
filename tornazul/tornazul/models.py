@@ -10,8 +10,19 @@ class Proveedor(models.Model):
     observaciones = models.CharField(max_length=255)
     estado = models.CharField(max_length=10)
 
+    # PROTECT: no deja borrar un país que tenga proveedores (módulo Catálogos)
+    pais = models.ForeignKey(
+        'catalogo.Pais',
+        on_delete=models.PROTECT,
+        related_name='proveedores',
+        null=True,
+        blank=True,
+    )
+
     class Meta:
         db_table = 'Proveedor'
+        verbose_name = 'proveedor'
+        verbose_name_plural = 'proveedores'
 
 
 class producto(models.Model):
@@ -27,5 +38,16 @@ class producto(models.Model):
         on_delete=models.CASCADE
     )
 
+    # PROTECT: no deja borrar una categoría que tenga productos (módulo Catálogos)
+    categoria = models.ForeignKey(
+        'catalogo.Categoria',
+        on_delete=models.PROTECT,
+        related_name='productos',
+        null=True,
+        blank=True,
+    )
+
     class Meta:
         db_table = 'Producto'
+        verbose_name = 'producto'
+        verbose_name_plural = 'productos'

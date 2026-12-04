@@ -1,0 +1,14 @@
+{
+  "name": "tornazul-pinturas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Frontend en TypeScript del proyecto Tornazul Pinturas (Django)",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}

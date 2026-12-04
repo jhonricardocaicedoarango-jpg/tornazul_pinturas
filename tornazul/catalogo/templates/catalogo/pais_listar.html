@@ -1,0 +1,43 @@
+{% include 'inc/header.html' %}
+
+<div class="container my-4">
+  {% url 'catalogo:pais_crear' as url_crear %}
+  {% include 'catalogo/_buscador.html' %}
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-primary">
+        <tr>
+          <th>Nombre</th>
+          <th>Código ISO</th>
+          <th>Indicativo</th>
+          <th>Estado</th>
+          <th>En uso por</th>
+          <th class="text-end">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for fila in filas %}
+        <tr>
+          <td>{{ fila.registro.nombre }}</td>
+          <td><span class="badge text-bg-light border">{{ fila.registro.codigo_iso }}</span></td>
+          <td>{{ fila.registro.indicativo|default:"—" }}</td>
+          <td>{% if fila.registro.activo %}<span class="badge text-bg-success">Activo</span>{% else %}<span class="badge text-bg-secondary">Inactivo</span>{% endif %}</td>
+          <td>{{ fila.dependencias|default:"—" }}</td>
+          <td>
+            {% url 'catalogo:pais_editar' fila.registro.pk as url_editar %}
+            {% url 'catalogo:pais_estado' fila.registro.pk as url_estado %}
+            {% url 'catalogo:pais_eliminar' fila.registro.pk as url_eliminar %}
+            {% url 'catalogo:api_pais_dependencias' fila.registro.pk as url_dependencias %}
+            {% include 'catalogo/_acciones.html' %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No hay países{% if busqueda %} que coincidan con "{{ busqueda }}"{% endif %}.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% include 'inc/footer.html' %}

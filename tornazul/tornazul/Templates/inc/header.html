@@ -1,16 +1,14 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="{% static 'Css/bootstrap.css' %}">
-    <link rel="stylesheet" href="{% static 'Css/bootstrap.css.map' %}">
-    <link rel="stylesheet" href="{% static 'Css/style.css' %}">
-    <link rel="stylesheet" href="{% static 'Css/font-awesome.min.css' %}">
-    <link rel="stylesheet" href="{% static 'Css/bootstrap-icons.css' %}">
-    <title>Proyecto Dos</title>
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/font-awesome.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <title>{% if titulo %}{{ titulo }} | {% endif %}Tornazul Pinturas</title>
 </head>
                     <body>
                         <nav class="navbar navbar-expand-lg bg-body-tertiary">
@@ -29,8 +27,8 @@
                             Proveedor
                             </a>
                             <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="/Proveedor/insertar">Insertar proveedor</a></li>
-                            <li><a class="dropdown-item" href="/Proveedor/mostrar">Mostrar proveedor</a></li>
+                            <li><a class="dropdown-item" href="/proveedor/insertar">Insertar proveedor</a></li>
+                            <li><a class="dropdown-item" href="/proveedor/mostrar">Mostrar proveedor</a></li>
                             </ul>
                         </li>
 
@@ -40,19 +38,40 @@
                     Productos
                         </a>
                     <ul class="dropdown-menu">
-                    <li><a class="dropdown-item" href="/Producto/insertar">Insertar producto</a></li>
-                    <li><a class="dropdown-item" href="/Producto/mostrar">Mostrar producto</a></li>
+                    <li><a class="dropdown-item" href="/producto/insertar">Insertar producto</a></li>
+                    <li><a class="dropdown-item" href="/producto/mostrar">Mostrar producto</a></li>
                     
                         </ul>
                      </li>
+                    <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    Catálogos
+                    </a>
+                    <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="{% url 'catalogo:categoria_listar' %}">Categorías</a></li>
+                    <li><a class="dropdown-item" href="{% url 'catalogo:pais_listar' %}">Países</a></li>
+                    </ul>
+                    </li>
                      <li class="nav-item">
-                      <a class="nav-link" href="/User/login">Login</a>
+                      <a class="nav-link" href="/user/login">Login</a>
                      </li>
                      <li class="nav-item">
-                     <a class="nav-link" href="/User/salir">Salir</a>
+                     <a class="nav-link" href="/user/salir">Salir</a>
                      </li>
 
                    </ul>
               </div>
              </div>
             </nav>
+
+            {# Mensajes de guardado y error (django.contrib.messages) #}
+            {% if messages %}
+            <div class="container mt-3">
+              {% for mensaje in messages %}
+              <div class="alert alert-{% if mensaje.tags == 'error' %}danger{% else %}{{ mensaje.tags }}{% endif %} alert-dismissible fade show" role="alert">
+                {{ mensaje }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+              </div>
+              {% endfor %}
+            </div>
+            {% endif %}

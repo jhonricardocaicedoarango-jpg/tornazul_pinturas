@@ -1,25 +1,16 @@
-
 from django.contrib import admin
-from django.urls import path,include
-
-
-from tornazul.views import home, logint, registeruse, logoutuser
-from tornazul.views import proinsertar, Produmostrar, Produeditar, Produeliminar
-
-
+from django.urls import include, path
 
 from .views import (
     home,
     logint,
     registeruse,
     logoutuser,
-    
+
     proinsertar,
-    Produmostrar,
-    
     Proeditar,
     Proeliminar,
-    
+
     Produinsertar,
     Produmostrar,
     Produeditar,
@@ -48,6 +39,9 @@ urlpatterns = [
     path('producto/mostrar', Produmostrar),
     path('producto/editar/<str:idpro>', Produeditar),
     path('producto/eliminar', Produeliminar),
+
+    # Catálogos: categorías y países
+    path('catalogo/', include('catalogo.urls')),
 
     
 ]
