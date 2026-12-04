@@ -1,0 +1,20 @@
+{# Botones de una fila. Variables: fila, url_editar, url_estado, url_eliminar, url_dependencias #}
+<div class="d-flex gap-1 justify-content-end">
+  <a href="{{ url_editar }}" class="btn btn-sm btn-outline-primary" title="Editar"><i class="fa fa-pencil"></i></a>
+
+  <form method="post" action="{{ url_estado }}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-sm btn-outline-secondary" title="{% if fila.registro.activo %}Inactivar{% else %}Activar{% endif %}">
+      <i class="fa {% if fila.registro.activo %}fa-toggle-on{% else %}fa-toggle-off{% endif %}"></i>
+    </button>
+  </form>
+
+  {# confirmar-eliminar.ts intercepta este formulario: consulta las dependencias y pide confirmación #}
+  <form method="post" action="{{ url_eliminar }}"
+        data-confirmar-eliminar
+        data-dependencias-url="{{ url_dependencias }}"
+        data-nombre="{{ fila.registro }}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar"><i class="fa fa-trash"></i></button>
+  </form>
+</div>

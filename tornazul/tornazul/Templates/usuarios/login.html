@@ -1,16 +1,17 @@
-(% load static %)
+{% load static %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="{$ static 'Css/menu.css'}">
+    <link rel="stylesheet" href="{% static 'css/menu.css' %}">
 
     <title>Document</title>
 </head>
 
-<h2>bien benidos a tornazul pinturas</h2>
-<div class="container" id="container"></div>
+<body>
+<h2>Bienvenidos a Tornazul Pinturas</h2>
+<div class="container" id="container">
     <div class="form-container sign-up-container">
         <form action="/user/registro"  method="post">
             <h1>Crear Cuenta</h1>
