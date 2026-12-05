@@ -1,0 +1,35 @@
+{% include 'inc/header.html' %}
+
+<div class="container my-4" style="max-width: 720px;">
+  <h1 class="h3 mb-3">{% if registro %}Editar {{ entidad }}: {{ registro }}{% else %}Registrar {{ entidad }}{% endif %}</h1>
+
+  <form method="post" class="card card-body needs-validation" novalidate>
+    {% csrf_token %}
+    {% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+
+    {% for campo in form %}
+      {% if campo.field.widget.input_type == 'checkbox' %}
+        <div class="form-check mb-3">
+          {{ campo }}
+          <label class="form-check-label" for="{{ campo.id_for_label }}">{{ campo.label|capfirst }}</label>
+        </div>
+      {% else %}
+        <div class="mb-3">
+          <label class="form-label" for="{{ campo.id_for_label }}">
+            {{ campo.label|capfirst }}{% if campo.field.required %} <span class="text-danger">*</span>{% endif %}
+          </label>
+          {{ campo }}
+          {% if campo.help_text %}<div class="form-text">{{ campo.help_text }}</div>{% endif %}
+          <div class="invalid-feedback d-block">{% for error in campo.errors %}{{ error }} {% endfor %}</div>
+        </div>
+      {% endif %}
+    {% endfor %}
+
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-primary">{% if registro %}Actualizar{% else %}Guardar{% endif %}</button>
+      <a href="{{ url_listar }}" class="btn btn-outline-secondary">Cancelar</a>
+    </div>
+  </form>
+</div>
+
+{% include 'inc/footer.html' %}

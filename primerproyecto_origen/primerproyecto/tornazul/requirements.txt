@@ -1,0 +1,19 @@
+# Dependencias de Python del proyecto Tornazul Pinturas
+# Instalar todo con:   pip install -r requirements.txt
+
+# Framework web (5.2 LTS o 6.x; Django 6 requiere Python 3.12+)
+Django>=5.2,<6.2
+
+# Conector a MySQL (o MariaDB). Es 100 % Python: se instala en Windows
+# sin compiladores. Se registra en tornazul/__init__.py.
+PyMySQL>=1.1
+
+# Requerido por PyMySQL si el servidor usa autenticación caching_sha2_password
+# (MySQL 8). Con la MariaDB de XAMPP no es obligatorio, pero evita sorpresas.
+cryptography>=42
+
+# Manejo de imágenes (productos y servicios deben llevar imagen; ImageField lo exige)
+Pillow>=11
+
+# Lee la configuración de la base de datos desde el archivo .env
+python-dotenv>=1.0

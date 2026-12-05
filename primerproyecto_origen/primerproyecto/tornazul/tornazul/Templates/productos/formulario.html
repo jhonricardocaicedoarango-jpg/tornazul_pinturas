@@ -1,0 +1,22 @@
+{% include 'inc/header.html' %}
+
+<div class="container my-4" style="max-width: 760px;">
+  <h1 class="h2 mb-3">{{ titulo }}</h1>
+  <form method="post" enctype="multipart/form-data" class="card card-body">
+    {% csrf_token %}
+    {% if imagen_url %}<img class="img-thumbnail align-self-start mb-3" src="{{ imagen_url }}" alt="Imagen actual del producto" style="max-width: 180px">{% endif %}
+    {% for campo in form %}
+      <div class="mb-3">
+        <label class="form-label" for="{{ campo.id_for_label }}">{{ campo.label|capfirst }}</label>
+        {{ campo }}
+        {% for error in campo.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+      </div>
+    {% endfor %}
+    <div class="d-flex gap-2">
+      <button class="btn btn-primary" type="submit">Guardar producto</button>
+      <a class="btn btn-outline-secondary" href="{% url 'producto_listar' %}">Cancelar</a>
+    </div>
+  </form>
+</div>
+
+{% include 'inc/footer.html' %}

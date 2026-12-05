@@ -4,7 +4,7 @@
 
       <div class="container">
        <h1>Listado de Proveedores</h1>
-       <a href="/Proveedor/insertar">
+       <a href="/proveedor/insertar">
          <button type="submit" class="btn btn-success">registrar</button></a>
         <br><br>
         <table class="table table-hover">
@@ -27,11 +27,11 @@
         <td>{{ t.4 }}</td>
         <td>{{ t.5 }}</td>
         <td>
-        <a href="/Proveedor/editar/{{ t.0 }}"> <button type="submit" class="btn btn-success">Editar</button></a>
+        <a href="/proveedor/editar/{{ t.0 }}"> <button type="submit" class="btn btn-success">Editar</button></a>
 
         <!--<button type="submit" class="btn btn-danger" onclick="borrar('{{t.0}}')">Eliminar</button>-->
         <button class="btn btn-danger" onclick="borrar('{{t.0}}')">Eliminar</button>
-        <form action="/Proveedor/eliminar" method="POST" id="formu{{t.0}}">
+        <form action="/proveedor/eliminar/{{ t.0 }}" method="POST" id="formu{{t.0}}">
         {% csrf_token %}
         <input type="hidden" name="idprover" id="idprover" value="{{t.0}}">
         </form>

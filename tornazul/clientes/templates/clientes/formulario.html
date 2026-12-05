@@ -1,0 +1,21 @@
+{% include 'inc/header.html' %}
+
+<div class="container my-4" style="max-width: 720px;">
+  <h1 class="h2 mb-3">{{ titulo }}</h1>
+  <form method="post" class="card card-body">
+    {% csrf_token %}
+    {% for campo in form %}
+      <div class="mb-3">
+        <label class="form-label" for="{{ campo.id_for_label }}">{{ campo.label|capfirst }}</label>
+        {{ campo }}
+        {% for error in campo.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+      </div>
+    {% endfor %}
+    <div class="d-flex gap-2">
+      <button class="btn btn-primary" type="submit">Guardar</button>
+      <a class="btn btn-outline-secondary" href="{% url 'clientes:listar' %}">Cancelar</a>
+    </div>
+  </form>
+</div>
+
+{% include 'inc/footer.html' %}

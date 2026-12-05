@@ -6,7 +6,7 @@
 
  <div class="container">
   <h1>Listado de Productos</h1>
-  <a href="/Producto/insertar">
+  <a href="/producto/insertar">
     <button type="submit" class="btn btn-success">registrar</button></a>
     <br><br>
   <div class="card-group">
@@ -26,12 +26,12 @@
 
   <div class="d-flex justify-content-center">
    <!--eliminar-->
-  <a href="/Producto/editar/{{ t.id }}"><i class="fa fa-pencil fa-4x text-info me-4"></i></a>
+  <a href="/producto/editar/{{ t.id }}"><i class="fa fa-pencil fa-4x text-info me-4"></i></a>
    <!--detalle api modal-->
   <a href="#" onclick="Consuapi('{{t.id}}')"><i class="fa fa-info-circle fa-4x text-success me-4"></i></a>
    <!--borrar-->
  <a href="#" onclick="borrar('{{t.id}}')"><i class="fa fa-trash fa-4x text-danger me-4"></i></a>
- <form action="/Producto/eliminar" method="POST" id="formu{{t.id}}">
+ <form action="/producto/eliminar" method="POST" id="formu{{t.id}}">
 
   {% csrf_token %}
   <input type="hidden" name="idprover" id="idprover" value="{{t.id}}">

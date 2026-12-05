@@ -1,0 +1,183 @@
+{% include 'inc/header.html' %}
+
+<div class="container admin-dashboard">
+  <header class="admin-dashboard-heading">
+    <div>
+      <span class="admin-eyebrow">Administración</span>
+      <h1>Resumen</h1>
+      <p>Hola, {{ user.first_name|default:user.username }}. Revisa el inventario y actualiza los registros desde aquí.</p>
+    </div>
+    <a class="admin-store-link" href="/">Ir a la tienda</a>
+  </header>
+
+  <section class="admin-stats" aria-label="Resumen del catálogo">
+    <article class="admin-stat-card">
+      <span class="admin-stat-icon stat-products"><i class="fa fa-paint-brush" aria-hidden="true"></i></span>
+      <div>
+        <span class="admin-stat-label">Productos registrados</span>
+        <strong class="admin-stat-value">{{ total_productos }}</strong>
+      </div>
+      <a href="/producto/mostrar" aria-label="Ver productos"><i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+    </article>
+    <article class="admin-stat-card">
+      <span class="admin-stat-icon stat-suppliers"><i class="fa fa-truck" aria-hidden="true"></i></span>
+      <div>
+        <span class="admin-stat-label">Proveedores registrados</span>
+        <strong class="admin-stat-value">{{ total_proveedores }}</strong>
+      </div>
+      <a href="/proveedor/mostrar" aria-label="Ver proveedores"><i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+    </article>
+    <article class="admin-stat-card">
+      <span class="admin-stat-icon stat-categories"><i class="fa fa-th-large" aria-hidden="true"></i></span>
+      <div>
+        <span class="admin-stat-label">Categorías</span>
+        <strong class="admin-stat-value">{{ total_categorias }}</strong>
+      </div>
+      <a href="/catalogo/categorias/" aria-label="Ver categorías"><i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+    </article>
+    <article class="admin-stat-card">
+      <span class="admin-stat-icon stat-countries"><i class="fa fa-globe" aria-hidden="true"></i></span>
+      <div>
+        <span class="admin-stat-label">Países</span>
+        <strong class="admin-stat-value">{{ total_paises }}</strong>
+      </div>
+      <a href="/catalogo/paises/" aria-label="Ver países"><i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+    </article>
+    <article class="admin-stat-card">
+      <span class="admin-stat-icon stat-suppliers"><i class="fa fa-users" aria-hidden="true"></i></span>
+      <div>
+        <span class="admin-stat-label">Clientes registrados</span>
+        <strong class="admin-stat-value">{{ total_clientes }}</strong>
+      </div>
+      <a href="{% url 'clientes:listar' %}" aria-label="Ver clientes"><i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+    </article>
+    <article class="admin-stat-card">
+      <span class="admin-stat-icon stat-products"><i class="fa fa-shopping-cart" aria-hidden="true"></i></span>
+      <div>
+        <span class="admin-stat-label">Ventas registradas</span>
+        <strong class="admin-stat-value">{{ total_ventas }}</strong>
+      </div>
+      <a href="{% url 'ventas:listar' %}" aria-label="Ver ventas"><i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+    </article>
+    <article class="admin-stat-card">
+      <span class="admin-stat-icon stat-categories"><i class="fa fa-handshake-o" aria-hidden="true"></i></span>
+      <div>
+        <span class="admin-stat-label">Servicios publicados</span>
+        <strong class="admin-stat-value">{{ total_servicios }}</strong>
+      </div>
+      <a href="{% url 'servicio_listar' %}" aria-label="Ver servicios"><i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+    </article>
+    <article class="admin-stat-card">
+      <span class="admin-stat-icon stat-suppliers"><i class="fa fa-user-circle" aria-hidden="true"></i></span>
+      <div>
+        <span class="admin-stat-label">Usuarios</span>
+        <strong class="admin-stat-value">{{ total_usuarios }}</strong>
+      </div>
+      {% if user.is_staff %}<a href="{% url 'usuarios:listar' %}" aria-label="Ver usuarios"><i class="fa fa-arrow-right" aria-hidden="true"></i></a>{% endif %}
+    </article>
+  </section>
+
+  <section class="admin-management" aria-labelledby="admin-management-title">
+    <div class="admin-section-heading">
+      <div>
+        <h2 id="admin-management-title">Accesos directos</h2>
+        <p>Selecciona una sección para continuar.</p>
+      </div>
+    </div>
+
+    <div class="row g-3 g-lg-4">
+      <div class="col-md-6">
+        <article class="admin-module-card">
+          <span class="admin-module-icon stat-products"><i class="fa fa-paint-brush" aria-hidden="true"></i></span>
+          <h3>Productos</h3>
+          <p>Consulta el inventario y registra nuevas pinturas.</p>
+          <div class="admin-module-actions">
+            <a href="/producto/mostrar">Ver inventario</a>
+            <a href="/producto/insertar">Nuevo producto</a>
+          </div>
+        </article>
+      </div>
+      <div class="col-md-6">
+        <article class="admin-module-card">
+          <span class="admin-module-icon stat-suppliers"><i class="fa fa-truck" aria-hidden="true"></i></span>
+          <h3>Proveedores</h3>
+          <p>Revisa los datos y contactos de tus proveedores.</p>
+          <div class="admin-module-actions">
+            <a href="/proveedor/mostrar">Ver proveedores</a>
+            <a href="/proveedor/insertar">Nuevo proveedor</a>
+          </div>
+        </article>
+      </div>
+      <div class="col-md-6">
+        <article class="admin-module-card">
+          <span class="admin-module-icon stat-categories"><i class="fa fa-th-large" aria-hidden="true"></i></span>
+          <h3>Categorías</h3>
+          <p>Organiza los productos por tipo.</p>
+          <div class="admin-module-actions">
+            <a href="/catalogo/categorias/">Ver categorías</a>
+            <a href="/catalogo/categorias/nueva/">Nueva categoría</a>
+          </div>
+        </article>
+      </div>
+      <div class="col-md-6">
+        <article class="admin-module-card">
+          <span class="admin-module-icon stat-countries"><i class="fa fa-globe" aria-hidden="true"></i></span>
+          <h3>Países</h3>
+          <p>Administra los países asociados a los proveedores.</p>
+          <div class="admin-module-actions">
+            <a href="/catalogo/paises/">Ver países</a>
+            <a href="/catalogo/paises/nuevo/">Nuevo país</a>
+          </div>
+        </article>
+      </div>
+      <div class="col-md-6">
+        <article class="admin-module-card">
+          <span class="admin-module-icon stat-suppliers"><i class="fa fa-users" aria-hidden="true"></i></span>
+          <h3>Clientes</h3>
+          <p>Registra y actualiza la información de tus clientes.</p>
+          <div class="admin-module-actions">
+            <a href="{% url 'clientes:listar' %}">Ver clientes</a>
+            <a href="{% url 'clientes:crear' %}">Nuevo cliente</a>
+          </div>
+        </article>
+      </div>
+      <div class="col-md-6">
+        <article class="admin-module-card">
+          <span class="admin-module-icon stat-products"><i class="fa fa-shopping-cart" aria-hidden="true"></i></span>
+          <h3>Ventas</h3>
+          <p>Registra ventas y consulta el historial.</p>
+          <div class="admin-module-actions">
+            <a href="{% url 'ventas:listar' %}">Ver ventas</a>
+            <a href="{% url 'ventas:crear' %}">Nueva venta</a>
+          </div>
+        </article>
+      </div>
+      <div class="col-md-6">
+        <article class="admin-module-card">
+          <span class="admin-module-icon stat-categories"><i class="fa fa-handshake-o" aria-hidden="true"></i></span>
+          <h3>Servicios</h3>
+          <p>Actualiza los servicios que se muestran en la página pública.</p>
+          <div class="admin-module-actions">
+            <a href="{% url 'servicio_listar' %}">Ver servicios</a>
+            <a href="{% url 'servicio_crear' %}">Nuevo servicio</a>
+          </div>
+        </article>
+      </div>
+      {% if user.is_staff %}
+      <div class="col-md-6">
+        <article class="admin-module-card">
+          <span class="admin-module-icon stat-suppliers"><i class="fa fa-user-circle" aria-hidden="true"></i></span>
+          <h3>Usuarios</h3>
+          <p>Administra las cuentas que pueden ingresar al sistema.</p>
+          <div class="admin-module-actions">
+            <a href="{% url 'usuarios:listar' %}">Ver usuarios</a>
+            <a href="{% url 'usuarios:crear' %}">Crear usuario</a>
+          </div>
+        </article>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+</div>
+
+{% include 'inc/footer.html' %}

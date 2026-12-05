@@ -1,223 +1,245 @@
-from django.shortcuts import render, redirect
-from django.http import HttpResponse
-from django.contrib.auth.models import User
+import logging
+
+from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import user_passes_test
+from django.contrib.auth.models import User
+from django.core.files.storage import default_storage
 from django.db import connection
-from django.core.files.storage import FileSystemStorage
-from tornazul.models import Proveedor, producto as Producto
-from django.conf import settings
+from django.db.models import ProtectedError
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 
-from tornazul.models import Proveedor
+from catalogo.models import Categoria, Pais
+from clientes.models import Cliente
+from ventas.models import Venta
+
+from .forms import ProductoForm, ProveedorForm, ServicioForm, imagen_producto_url
+from .models import Proveedor, Servicio, producto as Producto
 
 
-# Correcto
-fs = FileSystemStorage(
-    location=settings.MEDIA_ROOT / 'productos'   # si MEDIA_ROOT es string
-)
-# o si usas pathlib:
-# fs = FileSystemStorage(location=settings.MEDIA_ROOT / 'productos')
- 
+logger = logging.getLogger(__name__)
+solo_personal = user_passes_test(lambda usuario: usuario.is_staff)
 
-    
-  
 
 def home(request):
-   if request.user.is_authenticated:
-      return render(request,'Proveedor/home.html')
-   else:
-       return redirect('/user/login')
+    productos = list(Producto.objects.select_related('categoria').order_by('-id'))
+    for item in productos:
+        item.imagen_url = imagen_producto_url(item)
+    servicios_disponibles = Servicio._meta.db_table in connection.introspection.table_names()
+    if servicios_disponibles:
+        servicios = Servicio.objects.filter(activo=True)
+    else:
+        logger.warning('No se muestra la sección de servicios: falta la tabla %s.', Servicio._meta.db_table)
+        servicios = []
+    return render(request, 'proveedor/home.html', {
+        'productos': productos,
+        'servicios': servicios,
+        'servicios_disponibles': servicios_disponibles,
+        'storefront': True,
+    })
+
+
+@solo_personal
+def panel_administrador(request):
+    return render(request, 'proveedor/panel_admin.html', {
+        'total_productos': Producto.objects.count(),
+        'total_proveedores': Proveedor.objects.count(),
+        'total_categorias': Categoria.objects.count(),
+        'total_paises': Pais.objects.count(),
+        'total_clientes': Cliente.objects.count(),
+        'total_ventas': Venta.objects.count(),
+        'total_servicios': Servicio.objects.count(),
+        'total_usuarios': User.objects.count(),
+    })
+
 
 def logint(request):
-    if request.method == "POST":
-        usuario = request.POST.get('usu')
-        contrasena = request.POST.get('pass')
-
-        user = authenticate(username=usuario, password=contrasena)
-
-        if user is not None:
-            login(request, user)
-            return redirect('/')
-
-        mensajeerror = "Usuario o contraseña incorrecta, intente de nuevo"
-        return render(request, 'Usuarios/login.html', {
-            'mensajeerror': mensajeerror
+    if request.user.is_authenticated:
+        if request.user.is_staff:
+            return redirect('panel_admin')
+        return render(request, 'usuarios/login.html', {
+            'mensajeerror': 'Tu cuenta no tiene permisos para ingresar al panel administrativo.',
         })
-
-    return render(request, 'Usuarios/login.html')                      
+    if request.method == 'POST':
+        usuario = request.POST.get('usu', '').strip()
+        contrasena = request.POST.get('pass', '')
+        user = authenticate(request, username=usuario, password=contrasena)
+        if user is not None and user.is_staff:
+            login(request, user)
+            return redirect('panel_admin')
+        if user is not None:
+            mensajeerror = 'Tu cuenta no tiene permisos para ingresar al panel administrativo.'
+        else:
+            mensajeerror = 'Usuario o contraseña incorrecta, intente de nuevo.'
+        return render(request, 'usuarios/login.html', {
+            'mensajeerror': mensajeerror,
+        })
+    return render(request, 'usuarios/login.html')
 
 
 def registeruse(request):
-  if request.method=="POST": #validar que viene por post
-   if request.POST.get('user') and request.POST.get('nombre') and request.POST.get('apellido') and request.POST.get('email') and request.POST.get('pass'):  
-      #validar que todoslos campos viene llenos
-      Usuario=User.objects.create_user(request.POST.get('user'),
-                            request.POST.get('email'),
-                            request.POST.get('pass') )
-      Usuario.first_name=request.POST.get('nombre')
-      Usuario.last_name=request.POST.get('apellido')
-      Usuario.save()
-        #nombre del procedimiento almacenado
-  return redirect('/user/login') 
+    if request.method == 'POST':
+        username = request.POST.get('user', '').strip()
+        password = request.POST.get('pass', '')
+        email = request.POST.get('email', '').strip()
+        first_name = request.POST.get('nombre', '').strip()
+        last_name = request.POST.get('apellido', '').strip()
+        if not all((username, password, email, first_name, last_name)):
+            return render(request, 'usuarios/login.html', {
+                'mensajeerror': 'Todos los campos son obligatorios para crear la cuenta.',
+            })
+        if User.objects.filter(username__iexact=username).exists():
+            return render(request, 'usuarios/login.html', {
+                'mensajeerror': 'Ese nombre de usuario ya está registrado.',
+            })
+        user = User.objects.create_user(username=username, email=email, password=password)
+        user.first_name = first_name
+        user.last_name = last_name
+        user.save(update_fields=['first_name', 'last_name'])
+        messages.success(request, 'La cuenta fue creada. Ya puedes iniciar sesión.')
+    return redirect('login')
 
 
+@require_POST
 def logoutuser(request):
- logout(request)
- return redirect('/user/login')   
+    logout(request)
+    return redirect('login')
 
+
+@solo_personal
 def proinsertar(request):
- if request.method=="POST": #validar que viene por post
-    if request.POST.get('nombre') and request.POST.get('direccion') and request.POST.get('nit') and request.POST.get('email') and request.POST.get('observaciones'):
-        #validar que todos los campos viene llenos
-        nombre=request.POST.get('nombre')
-        direccion=request.POST.get('direccion')
-        nit=request.POST.get('nit')
-        email=request.POST.get('email')
-        observaciones=request.POST.get('observaciones')
-        insertar=connection.cursor()
-        insertar.execute("call p_insertarproveedor(%s,%s,%s,%s,%s)", [nombre, direccion,nit,email,observaciones])
-        #nombre del procedimiento almacenado
-        return redirect('/Proveedor/mostrar')
-    else:
-        nombre=request.POST.get('nombre')
-        direccion=request.POST.get('direccion')
-        nit=request.POST.get('nit')
-        email=request.POST.get('email')
-        observaciones=request.POST.get('observaciones')
-        mensa='Señor usuario falta datos'
-        return render(request,'Proveedor/insertar.html',{'nombre':nombre,'direccion':direccion,
-                                'nit':nit,'email':email,'observaciones':observaciones,'mensa':mensa})
-
- else:
-    return render(request,'Proveedor/insertar.html')  
-
-def Produmostrar(request):
-    mostrar=connection.cursor()
-    mostrar.execute("call p_mostrarproveedores()")
-    #nombre del procedimiento almacenado
-    return render(request,'Proveedor/mostrar.html',{'mostrar': mostrar})
+    form = ProveedorForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        proveedor = form.save(commit=False)
+        proveedor.estado = 'Activo'
+        proveedor.save()
+        messages.success(request, 'El proveedor fue registrado correctamente.')
+        return redirect('proveedor_listar')
+    return render(request, 'proveedor/formulario.html', {'form': form, 'titulo': 'Registrar proveedor'})
 
 
+@solo_personal
+def proveedores_mostrar(request):
+    proveedores = Proveedor.objects.select_related('pais').order_by('nombre')
+    return render(request, 'proveedor/listar.html', {'mostrar': proveedores})
+
+
+@solo_personal
 def Proeditar(request, idpro):
-    if request.method=="POST": #validar que viene por post
-        if request.POST.get('nombre') and request.POST.get('direccion') and request.POST.get('nit') and request.POST.get('email') and request.POST.get('observaciones'):
-        #validar que todos los campos viene llenos
-         nombre=request.POST.get('nombre')
-         direccion=request.POST.get('direccion')
-         nit=request.POST.get('nit')
-         email=request.POST.get('email')
-         observaciones=request.POST.get('observaciones')
-         insertar=connection.cursor()
-         insertar.execute("call p_editarproveedor(%s,%s,%s,%s,%s,%s)", [nombre, direccion,nit,email,observaciones,idpro])
-        #nombre del procedimiento almacenado
-        
-        return redirect('/Proveedor/mostrar')
-    else:
-        proveedor=connection.cursor()
-        proveedor.execute("call p_consuproveedor('"+idpro+"')")
-        proveedor=proveedor.fetchone()
-        # return render(request,'Proveedor/editar.html',{'prover':proveedor})
-        return render(request,'Proveedor/editars.html',{'prover':proveedor})
-    
+    proveedor = get_object_or_404(Proveedor, pk=idpro)
+    form = ProveedorForm(request.POST or None, instance=proveedor)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, 'El proveedor fue actualizado correctamente.')
+        return redirect('proveedor_listar')
+    return render(request, 'proveedor/formulario.html', {
+        'form': form,
+        'titulo': f'Editar proveedor: {proveedor.nombre}',
+    })
+
+
+@solo_personal
+@require_POST
 def Proeliminar(request, idpro):
-        eliminar=connection.cursor()
-        eliminar.execute("call p_eliminarproveedor(%s)", [idpro])
-        #nombre del procedimiento almacenado
-        
-        return redirect('/Proveedor/mostrar')
+    proveedor = get_object_or_404(Proveedor, pk=idpro)
+    try:
+        proveedor.delete()
+    except ProtectedError:
+        messages.error(request, 'No se puede eliminar el proveedor porque tiene productos asociados.')
+    else:
+        messages.success(request, 'El proveedor fue eliminado correctamente.')
+    return redirect('proveedor_listar')
 
-def Proeliminar(request):
 
-    idpro=request.POST.get('idprover')
-    eliminar=connection.cursor()
-    eliminar.execute("call p_eliminarproveedor(%s)", [idpro])
-    #nombre del procedimiento almacenado
-    
-    return redirect('/Proveedor/mostrar')    
-
+@solo_personal
 def Produinsertar(request):
-     if request.method=="POST": #validar que viene por post
-        if request.POST.get('nombre') and request.POST.get('precio') and request.POST.get('fecha') and request.FILES['foto'] and request.POST.get('cantidad') and request.POST.get('prover') and request.POST.get('descri'):
-        #validar que todos los campos viene llenos
-            Producto=Producto()
-            Producto.nombre=request.POST.get('nombre')
-            Producto.precio=request.POST.get('precio')
-            Producto.foto=request.FILES['foto']
-            #location dentro FileSystemStorage(location) ubicacion diferente
-            image=FileSystemStorage(location='tornazul/public/img') ##almacenar la foto en elsistema
-            image.save(Producto.foto.name,Producto.foto) #archivo de la foto
-            Producto.cantidad=request.POST.get('cantidad')
-            Producto.descripcion=request.POST.get('descri')
-            Producto.fecha=request.POST.get('fecha')
-            Producto.proveedor=Proveedor.objects.get(id=request.POST.get('prover'))
-            
+    form = ProductoForm(request.POST or None, request.FILES or None)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, 'El producto fue registrado correctamente.')
+        return redirect('producto_listar')
+    return render(request, 'productos/formulario.html', {'form': form, 'titulo': 'Registrar producto'})
 
-            Producto.save()
-            #nombre del procedimiento almacenado
-            return redirect('/Producto/mostrar')
-        else:
-            nombre=request.POST.get('nombre')
-            precio=request.POST.get('precio')
-            foto=request.FILES['foto']
-      #location dentro FileSystemStorage(location) ubicacion diferente
-            image=FileSystemStorage(location='tornazul/public/img') ##almacenar la foto en elsistema
-            image.save(Producto.foto.name,Producto.foto) #archivo de la foto
-            cantidad=request.POST.get('cantidad')
-            descripcion=request.POST.get('descri')
-            fecha=request.POST.get('fecha')
-            mensa='Señor usuario falta datos'
-            return render(request,'Productos/insertarpro.html',{'nombre':nombre,'precio':precio, 'fecha':fecha,
-                                        'foto':foto,'contidad':cantidad,'descripcion':descripcion,'mensa':mensa})
-     else: 
-      prover=Proveedor.objects.all()
-     return render(request,'Productos/insertarpro.html',{'provers':prover})
-    
-    
-def Produmostrar(request):
-  mostrar=Producto.objects.all()
-  #mostrar=connection.cursor()
-  #mostrar.execute("call p_mostrarproductos()")
-      #nombre del procedimiento almacenado
-  return render(request,'Productos/mostrarpro.html',{'mostrar': mostrar})
 
+@solo_personal
+def productos_mostrar(request):
+    productos = list(
+        Producto.objects.select_related('Proveedor', 'categoria').order_by('nombre')
+    )
+    for item in productos:
+        item.imagen_url = imagen_producto_url(item)
+    return render(request, 'productos/listar.html', {'mostrar': productos})
+
+
+@solo_personal
 def Produeditar(request, idpro):
-  if request.method=="POST": #validar que viene por post
-    if request.POST.get('nombre') and request.POST.get('precio') and request.POST.get('fecha') and request.POST.get('cantidad') and request.POST.get('prover') and request.POST.get('descri'):
-        #validar que todos los campos viene llenos
-        producto=producto()
-        producto.id=idpro #busque el id y lo actulice en vez de guardar nuevo
-        producto.nombre=request.POST.get('nombre')
-        producto.precio=request.POST.get('precio')
-        try:
-            if request.FILES['foto']:
-               producto.foto=request.FILES['foto']
-                #location dentro FileSystemStorage(location) ubicacion diferente
-               image=FileSystemStorage(location='tornazul/public/img') ##almacenar la foto en elsistema
-               image.delete(request.POST.get('fotoan'))
-               image.save(producto.foto.name,producto.foto) #archivo de la foto
-        except:
-         producto.foto=request.POST.get('fotoan')
-    Producto.cantidad=request.POST.get('cantidad')
-    Producto.descripcion=request.POST.get('descri')
-    Producto.fecha=request.POST.get('fecha')
-    Producto.proveedor=Proveedor.objects.get(id=request.POST.get('prover'))
-                
-    Producto.save()
-                #nombre del procedimiento almacenado
-    return redirect('/Producto/mostrar')
+    producto = get_object_or_404(Producto, pk=idpro)
+    form = ProductoForm(request.POST or None, request.FILES or None, instance=producto)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, 'El producto fue actualizado correctamente.')
+        return redirect('producto_listar')
+    return render(request, 'productos/formulario.html', {
+        'form': form,
+        'titulo': f'Editar producto: {producto.nombre}',
+        'producto': producto,
+        'imagen_url': imagen_producto_url(producto),
+    })
 
-  else:
-   prover=Proveedor.objects.all()
-   #produc=Producto.objects.get(id=idpro)
-   produc=Producto.objects.filter(id=idpro)
-   #print(produc.proveedor)
-  return render(request, 'Productos/editarpro.html',{'producs':produc, 'prover':prover})
 
+@solo_personal
+@require_POST
 def Produeliminar(request):
-            producto=producto()
-            producto.id=request.POST.get('idprover')
-            producto.delete()
-            #eliminar.execute("call p_eliminarproveedor(%s)", [idpro])
-            #nombre del procedimiento almacenado
-            eliminafoto=FileSystemStorage(location='tornazul/public/img')
-            eliminafoto.delete(request.POST.get('foto'))
-            return redirect('/Producto/mostrar')
+    producto = get_object_or_404(Producto, pk=request.POST.get('idprover'))
+    imagen = producto.foto.name
+    try:
+        producto.delete()
+    except ProtectedError:
+        messages.error(request, 'No se puede eliminar un producto incluido en ventas registradas.')
+    else:
+        if imagen.startswith('productos/'):
+            default_storage.delete(imagen)
+        messages.success(request, 'El producto fue eliminado correctamente.')
+    return redirect('producto_listar')
+
+
+@solo_personal
+def servicios_mostrar(request):
+    return render(request, 'servicios/listar.html', {
+        'servicios': Servicio.objects.order_by('nombre'),
+    })
+
+
+@solo_personal
+def servicio_crear(request):
+    form = ServicioForm(request.POST or None, request.FILES or None)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, 'El servicio fue registrado correctamente.')
+        return redirect('servicio_listar')
+    return render(request, 'servicios/formulario.html', {'form': form, 'titulo': 'Registrar servicio'})
+
+
+@solo_personal
+def servicio_editar(request, pk):
+    servicio = get_object_or_404(Servicio, pk=pk)
+    form = ServicioForm(request.POST or None, request.FILES or None, instance=servicio)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, 'El servicio fue actualizado correctamente.')
+        return redirect('servicio_listar')
+    return render(request, 'servicios/formulario.html', {
+        'form': form,
+        'titulo': f'Editar servicio: {servicio.nombre}',
+        'servicio': servicio,
+    })
+
+
+@solo_personal
+@require_POST
+def servicio_eliminar(request, pk):
+    servicio = get_object_or_404(Servicio, pk=pk)
+    servicio.delete()
+    messages.success(request, 'El servicio fue eliminado correctamente.')
+    return redirect('servicio_listar')

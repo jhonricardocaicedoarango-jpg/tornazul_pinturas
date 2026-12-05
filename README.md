@@ -73,7 +73,7 @@ Abra http://127.0.0.1:8000/user/login. Mientras modifica TypeScript deje corrien
 ## Pruebas
 
 ```powershell
-python manage.py test catalogo --keepdb
+python manage.py test catalogo clientes ventas usuarios tornazul --keepdb
 ```
 
 `--keepdb` evita que Django borre la base de pruebas al terminar (ver el aviso sobre `DROP DATABASE`).
@@ -118,3 +118,26 @@ mensaje con la cantidad de registros asociados y sugiere inactivarla.
 ```
 
 O en un formulario de Django: `categoria = CategoriaChoiceField()` (de `catalogo.forms`).
+
+## Módulos operativos
+
+| URL | Función |
+|---|---|
+| `/clientes/` | Consultar, buscar, registrar, editar y eliminar clientes sin ventas asociadas |
+| `/ventas/` | Consultar ventas y registrar una operación con cliente, producto y cantidad |
+| `/ventas/nueva/` | Registrar una venta; el sistema guarda el detalle y descuenta existencias en una transacción |
+| `/proveedor/mostrar` | Administrar proveedores |
+| `/producto/mostrar` | Administrar productos, incluyendo la carga obligatoria de imagen |
+| `/servicios/` | Crear, editar y eliminar servicios con imagen; los activos se muestran en el inicio |
+| `/usuarios/` | Gestionar cuentas (acceso limitado a usuarios con permiso de personal) |
+
+Las imágenes nuevas se almacenan en `media/productos/` y `media/servicios/`; con `DEBUG=True`,
+Django las sirve localmente desde `/media/`. Las imágenes antiguas que estaban en
+`public/img/` siguen resolviéndose desde los archivos estáticos.
+
+El panel `/panel/` y los módulos operativos requieren una cuenta con permiso de personal
+(`is_staff`). Las cuentas que se registran desde el formulario público no obtienen ese permiso.
+El panel ofrece accesos a proveedores, productos, catálogos, clientes, ventas y servicios;
+el módulo de usuarios aparece para personal administrador.
+El proceso de venta actual registra un producto por operación; el historial y los detalles
+conservan el precio unitario aplicado y protegen los registros de productos vendidos.

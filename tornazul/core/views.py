@@ -7,7 +7,7 @@ vive aquí. Cada módulo hereda estas clases y solo indica su servicio,
 formulario, plantillas y URLs.
 """
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import UserPassesTestMixin
 from django.http import Http404, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -20,13 +20,16 @@ from .exceptions import (
 )
 
 
-class CrudBaseView(LoginRequiredMixin, View):
+class CrudBaseView(UserPassesTestMixin, View):
     service_class = None
     form_class = None
     template_listar = None
     template_formulario = 'core/formulario.html'
     url_listar = None          # nombre de la URL del listado, p. ej. 'catalogo:categoria_listar'
     titulo = ''                # p. ej. 'Categorías'
+
+    def test_func(self):
+        return self.request.user.is_staff
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)

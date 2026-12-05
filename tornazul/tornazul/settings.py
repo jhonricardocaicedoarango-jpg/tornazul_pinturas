@@ -40,7 +40,6 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
-    'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
@@ -50,6 +49,9 @@ INSTALLED_APPS = [
     'core',       # Clases base compartidas (repositorio, servicio, vistas)
     'tornazul',
     'catalogo',   # Categorías y países
+    'clientes',
+    'ventas',
+    'usuarios',
 ]
 
 MIDDLEWARE = [

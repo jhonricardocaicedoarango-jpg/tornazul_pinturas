@@ -7,71 +7,91 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
     <link rel="stylesheet" href="{% static 'css/font-awesome.min.css' %}">
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=3">
     <title>{% if titulo %}{{ titulo }} | {% endif %}Tornazul Pinturas</title>
 </head>
-                    <body>
-                        <nav class="navbar navbar-expand-lg bg-body-tertiary">
-                        <div class="container-fluid">
-                        <a class="navbar-brand" href="/">tornazul pinturas</a>
-                        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarScroll" aria-controls="navbarScroll" aria-expanded="false" aria-
-                    label="Toggle navigation">
-
-                        <span class="navbar-toggler-icon"></span>
-                        </button>
-                        <div class="collapse navbar-collapse" id="navbarScroll">
-                        <ul class="navbar-nav me-auto my-2 my-lg-0 navbar-nav-scroll" style="--bs-scroll-height: 100px;">
-
-                            <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            Proveedor
-                            </a>
-                            <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="/proveedor/insertar">Insertar proveedor</a></li>
-                            <li><a class="dropdown-item" href="/proveedor/mostrar">Mostrar proveedor</a></li>
-                            </ul>
-                        </li>
-
-
-                    <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                    Productos
-                        </a>
-                    <ul class="dropdown-menu">
-                    <li><a class="dropdown-item" href="/producto/insertar">Insertar producto</a></li>
-                    <li><a class="dropdown-item" href="/producto/mostrar">Mostrar producto</a></li>
-                    
-                        </ul>
-                     </li>
-                    <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                    Catálogos
-                    </a>
-                    <ul class="dropdown-menu">
-                    <li><a class="dropdown-item" href="{% url 'catalogo:categoria_listar' %}">Categorías</a></li>
-                    <li><a class="dropdown-item" href="{% url 'catalogo:pais_listar' %}">Países</a></li>
-                    </ul>
-                    </li>
-                     <li class="nav-item">
-                      <a class="nav-link" href="/user/login">Login</a>
-                     </li>
-                     <li class="nav-item">
-                     <a class="nav-link" href="/user/salir">Salir</a>
-                     </li>
-
-                   </ul>
-              </div>
-             </div>
-            </nav>
-
-            {# Mensajes de guardado y error (django.contrib.messages) #}
-            {% if messages %}
-            <div class="container mt-3">
-              {% for mensaje in messages %}
-              <div class="alert alert-{% if mensaje.tags == 'error' %}danger{% else %}{{ mensaje.tags }}{% endif %} alert-dismissible fade show" role="alert">
-                {{ mensaje }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-              </div>
-              {% endfor %}
-            </div>
+<body class="app-body">
+  <nav class="navbar navbar-expand-lg app-navbar{% if storefront %} storefront-nav{% endif %}">
+    <div class="container-fluid app-nav-container">
+      <a class="navbar-brand" href="/" aria-label="Tornazul Pinturas, inicio">
+        <span class="app-brand-mark" aria-hidden="true"><i class="fa fa-paint-brush"></i></span>
+        <span class="app-brand-copy">Torna<span class="app-brand-accent">Zul</span><small>Pinturas</small></span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarScroll"
+        aria-controls="navbarScroll" aria-expanded="false" aria-label="Abrir menú de navegación">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarScroll">
+        <ul class="navbar-nav me-auto my-2 my-lg-0">
+          {% if storefront %}
+          <li class="nav-item"><a class="nav-link" href="#inicio"><i class="fa fa-home" aria-hidden="true"></i> Inicio</a></li>
+          <li class="nav-item"><a class="nav-link" href="#servicios">Servicios</a></li>
+          <li class="nav-item"><a class="nav-link" href="#productos"><i class="fa fa-shopping-bag" aria-hidden="true"></i> Productos</a></li>
+          {% else %}
+          <li class="nav-item"><a class="nav-link" href="/">Inicio</a></li>
+          {% endif %}
+          {% if user.is_staff %}
+            <li class="nav-item"><a class="nav-link" href="/panel/">Administración</a></li>
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                Proveedores
+              </a>
+              <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="/proveedor/insertar">Registrar proveedor</a></li>
+                <li><a class="dropdown-item" href="/proveedor/mostrar">Ver proveedores</a></li>
+              </ul>
+            </li>
+            {% if not storefront %}
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                Productos
+              </a>
+              <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="/producto/insertar">Registrar producto</a></li>
+                <li><a class="dropdown-item" href="/producto/mostrar">Ver productos</a></li>
+              </ul>
+            </li>
             {% endif %}
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                Catálogos
+              </a>
+              <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="{% url 'catalogo:categoria_listar' %}">Categorías</a></li>
+                <li><a class="dropdown-item" href="{% url 'catalogo:pais_listar' %}">Países</a></li>
+              </ul>
+            </li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'clientes:listar' %}">Clientes</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'ventas:listar' %}">Ventas</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'servicio_listar' %}">Servicios</a></li>
+            {% if user.is_staff %}<li class="nav-item"><a class="nav-link" href="{% url 'usuarios:listar' %}">Usuarios</a></li>{% endif %}
+          {% endif %}
+        </ul>
+        <ul class="navbar-nav">
+          {% if user.is_authenticated %}
+          <li class="nav-item"><span class="nav-link app-user-name"><i class="fa fa-user-circle" aria-hidden="true"></i> {{ user.first_name|default:user.username }}</span></li>
+          <li class="nav-item">
+            <form method="post" action="{% url 'logout' %}" class="d-inline">
+              {% csrf_token %}<button class="nav-link border-0 bg-transparent" type="submit">Salir</button>
+            </form>
+          </li>
+          {% else %}
+          <li class="nav-item"><a class="nav-link app-login-link" href="/user/login"><i class="fa fa-user" aria-hidden="true"></i> Iniciar sesión</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </nav>
+  <main class="app-main{% if storefront %} storefront-main{% endif %}">
+
+  {# Mensajes de guardado y error (django.contrib.messages) #}
+  {% if messages %}
+  <div class="container mt-3">
+    {% for mensaje in messages %}
+    <div class="alert alert-{% if mensaje.tags == 'error' %}danger{% else %}{{ mensaje.tags }}{% endif %} alert-dismissible fade show" role="alert">
+      {{ mensaje }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}

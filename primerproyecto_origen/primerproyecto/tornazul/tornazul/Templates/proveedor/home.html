@@ -1,0 +1,210 @@
+{% load static %}
+{% include 'inc/header.html' %}
+
+<section class="store-hero" id="inicio">
+  <div class="container store-hero-grid">
+    <div class="store-hero-copy">
+      <span class="store-kicker"><span></span> Tornazul Pinturas</span>
+      <h1>Color que inspira.<br><span>Calidad que transforma.</span></h1>
+      <p>Encuentra el tono perfecto para renovar tus espacios, darle vida a tus ideas y hacer que cada proyecto se sienta tuyo.</p>
+      <a class="store-button" href="#productos">Explorar productos <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+      {% if user.is_staff %}
+      <a class="store-admin-link" href="/panel/"><i class="fa fa-sliders" aria-hidden="true"></i> Administración</a>
+      {% endif %}
+    </div>
+    <div class="store-hero-art" aria-hidden="true">
+      <div class="paint-splash"></div>
+      <div class="paint-can">
+        <div class="paint-can-rim"></div>
+        <div class="paint-can-label">
+          <span class="paint-can-icon"><i class="fa fa-paint-brush"></i></span>
+          <strong>TORNA<span>ZUL</span></strong>
+          <small>PINTURAS</small>
+        </div>
+        <div class="paint-can-base"></div>
+      </div>
+      <span class="paint-drop paint-drop-one"></span>
+      <span class="paint-drop paint-drop-two"></span>
+      <span class="paint-drop paint-drop-three"></span>
+    </div>
+  </div>
+</section>
+
+<section class="store-feature-slider" aria-label="Inspiración Tornazul">
+  <div class="container">
+    <div id="storeFeatureSlider" class="carousel slide" data-bs-ride="carousel" data-bs-interval="6000">
+      <div class="carousel-indicators">
+        <button type="button" data-bs-target="#storeFeatureSlider" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Ir a la diapositiva 1"></button>
+        <button type="button" data-bs-target="#storeFeatureSlider" data-bs-slide-to="1" aria-label="Ir a la diapositiva 2"></button>
+        <button type="button" data-bs-target="#storeFeatureSlider" data-bs-slide-to="2" aria-label="Ir a la diapositiva 3"></button>
+      </div>
+      <div class="carousel-inner">
+        <div class="carousel-item active">
+          <div class="store-feature-slide feature-blue">
+            <div><span>Inspiración para tu espacio</span><h2>Un nuevo color puede cambiarlo todo.</h2><p>Explora productos para darle vida a tus ideas y renovar cada ambiente.</p><a href="#productos">Ver productos <i class="fa fa-arrow-right" aria-hidden="true"></i></a></div>
+            <i class="fa fa-paint-brush feature-slide-icon" aria-hidden="true"></i>
+          </div>
+        </div>
+        <div class="carousel-item">
+          <div class="store-feature-slide feature-violet">
+            <div><span>Encuentra tu próximo tono</span><h2>El color ideal empieza con una buena elección.</h2><p>Conoce las opciones disponibles y encuentra el acabado que buscas.</p><a href="#productos">Explorar catálogo <i class="fa fa-arrow-right" aria-hidden="true"></i></a></div>
+            <i class="fa fa-tint feature-slide-icon" aria-hidden="true"></i>
+          </div>
+        </div>
+        <div class="carousel-item">
+          <div class="store-feature-slide feature-cyan">
+            <div><span>Cuenta con nosotros</span><h2>Ideas y servicios para cada proyecto.</h2><p>Descubre cómo Tornazul puede acompañarte en tu próxima renovación.</p><a href="#servicios">Conocer servicios <i class="fa fa-arrow-right" aria-hidden="true"></i></a></div>
+            <i class="fa fa-lightbulb-o feature-slide-icon" aria-hidden="true"></i>
+          </div>
+        </div>
+      </div>
+      <button class="carousel-control-prev" type="button" data-bs-target="#storeFeatureSlider" data-bs-slide="prev" aria-label="Diapositiva anterior">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+      </button>
+      <button class="carousel-control-next" type="button" data-bs-target="#storeFeatureSlider" data-bs-slide="next" aria-label="Diapositiva siguiente">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<section class="store-benefits" aria-label="Lo que encuentras en Tornazul">
+  <div class="container store-benefit-grid">
+    <div class="store-benefit">
+      <span><i class="fa fa-shield" aria-hidden="true"></i></span>
+      <div><strong>Calidad en cada acabado</strong><small>Resultados hechos para durar</small></div>
+    </div>
+    <div class="store-benefit">
+      <span><i class="fa fa-paint-brush" aria-hidden="true"></i></span>
+      <div><strong>Color para cada espacio</strong><small>Encuentra tu próxima idea</small></div>
+    </div>
+    <div class="store-benefit">
+      <span><i class="fa fa-tags" aria-hidden="true"></i></span>
+      <div><strong>Opciones para tu proyecto</strong><small>Explora nuestro catálogo</small></div>
+    </div>
+    <div class="store-benefit">
+      <span><i class="fa fa-comments" aria-hidden="true"></i></span>
+      <div><strong>Atención cercana</strong><small>Estamos para orientarte</small></div>
+    </div>
+  </div>
+</section>
+
+<section class="container py-5" id="servicios">
+  <div class="store-section-heading">
+    <div>
+      <span class="store-kicker"><span></span> Te acompañamos en cada proyecto</span>
+      <h2>Nuestros servicios</h2>
+      <p>Asesoría y soluciones para que cada espacio quede como lo imaginaste.</p>
+    </div>
+  </div>
+  <div class="row g-3 g-lg-4">
+    {% for servicio in servicios %}
+    <div class="col-md-6 col-lg-4">
+      <article class="card h-100 border-0 shadow-sm">
+        <img src="{{ servicio.imagen.url }}" class="card-img-top" alt="{{ servicio.nombre }}" loading="lazy" style="height: 210px; object-fit: cover">
+        <div class="card-body">
+          <h3 class="h5">{{ servicio.nombre }}</h3>
+          <p class="card-text text-muted mb-0">{{ servicio.descripcion }}</p>
+        </div>
+      </article>
+    </div>
+    {% empty %}
+    <div class="col-12"><p class="text-muted">Pronto publicaremos nuestros servicios.</p></div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="store-products" id="productos">
+  <div class="container">
+    <div class="store-section-heading">
+      <div>
+        <span class="store-kicker"><span></span> Dale vida a tus ideas</span>
+        <h2>Nuestros productos</h2>
+        <p>Soluciones de color para cada rincón y cada proyecto.</p>
+      </div>
+      <a class="store-text-link" href="/producto/mostrar">Ver catálogo <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+    </div>
+
+    <div class="row g-3 g-lg-4">
+      {% for producto in productos %}
+      <div class="col-6 col-lg-3">
+        <article class="store-product-card">
+          <a class="store-product-image" href="/producto/mostrar" aria-label="Ver {{ producto.nombre }}">
+            {% if producto.foto %}
+            <img src="{{ producto.imagen_url }}" alt="{{ producto.nombre }}" loading="lazy">
+            {% else %}
+            <span class="store-product-placeholder"><i class="fa fa-paint-brush" aria-hidden="true"></i></span>
+            {% endif %}
+          </a>
+          <div class="store-product-info">
+            <h3>{{ producto.nombre }}</h3>
+            <p>{{ producto.descripcion|truncatechars:72 }}</p>
+            <div class="store-product-bottom">
+              <strong>${{ producto.precio|floatformat:"0g" }}</strong>
+              <a href="/producto/mostrar" aria-label="Ver catálogo de productos"><i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+            </div>
+          </div>
+        </article>
+      </div>
+      {% empty %}
+      <div class="col-12">
+        <div class="row g-3 g-lg-4">
+          <div class="col-6 col-lg-3">
+            <article class="store-product-card store-line-card">
+              <div class="store-product-image store-line-image line-blue"><span class="store-line-can"><i class="fa fa-home" aria-hidden="true"></i></span></div>
+              <div class="store-product-info">
+                <h3>Pintura acrílica</h3>
+                <p>Color y acabado para renovar tus espacios interiores.</p>
+                <a class="store-line-link" href="/producto/mostrar">Explorar línea <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+              </div>
+            </article>
+          </div>
+          <div class="col-6 col-lg-3">
+            <article class="store-product-card store-line-card">
+              <div class="store-product-image store-line-image line-gold"><span class="store-line-can"><i class="fa fa-star" aria-hidden="true"></i></span></div>
+              <div class="store-product-info">
+                <h3>Esmaltes y acabados</h3>
+                <p>Brillo y protección para distintas superficies.</p>
+                <a class="store-line-link" href="/producto/mostrar">Explorar línea <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+              </div>
+            </article>
+          </div>
+          <div class="col-6 col-lg-3">
+            <article class="store-product-card store-line-card">
+              <div class="store-product-image store-line-image line-red"><span class="store-line-can"><i class="fa fa-sun-o" aria-hidden="true"></i></span></div>
+              <div class="store-product-info">
+                <h3>Pinturas para exterior</h3>
+                <p>Alternativas de color para los espacios al aire libre.</p>
+                <a class="store-line-link" href="/producto/mostrar">Explorar línea <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+              </div>
+            </article>
+          </div>
+          <div class="col-6 col-lg-3">
+            <article class="store-product-card store-line-card">
+              <div class="store-product-image store-line-image line-green"><span class="store-line-can"><i class="fa fa-leaf" aria-hidden="true"></i></span></div>
+              <div class="store-product-info">
+                <h3>Opciones ecológicas</h3>
+                <p>Ideas de color con una mirada más consciente.</p>
+                <a class="store-line-link" href="/producto/mostrar">Explorar línea <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="store-cta">
+  <div class="container store-cta-inner">
+    <div>
+      <span class="store-kicker"><span></span> Tu próximo proyecto empieza aquí</span>
+      <h2>¿Listo para cambiar de color?</h2>
+      <p>Explora las opciones disponibles y encuentra inspiración para tu espacio.</p>
+    </div>
+    <a class="store-button store-button-light" href="/producto/mostrar">Conocer productos <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+  </div>
+</section>
+
+{% include 'inc/footer.html' %}

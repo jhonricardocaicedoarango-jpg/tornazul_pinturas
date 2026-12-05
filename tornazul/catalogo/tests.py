@@ -89,7 +89,12 @@ class PaisServiceTests(TestCase):
 
 class CatalogoVistasTests(TestCase):
     def setUp(self):
-        self.usuario = User.objects.create_user('admin', 'a@a.com', 'clave-segura-123')
+        self.usuario = User.objects.create_user(
+            'admin',
+            'a@a.com',
+            'clave-segura-123',
+            is_staff=True,
+        )
         self.client.force_login(self.usuario)
 
     def test_requiere_login(self):

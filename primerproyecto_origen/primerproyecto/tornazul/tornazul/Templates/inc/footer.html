@@ -1,0 +1,35 @@
+{% load static %}
+
+  </main>
+  <footer class="app-footer{% if storefront %} storefront-footer{% endif %}">
+    {% if storefront %}
+    <div class="store-footer-inner">
+      <a class="store-footer-brand" href="#inicio">
+        <span class="store-footer-brand-main">
+          <span class="app-brand-mark" aria-hidden="true"><i class="fa fa-paint-brush"></i></span>
+          <span class="app-brand-copy">Torna<span class="app-brand-accent">Zul</span><small>Pinturas</small></span>
+        </span>
+        <span class="store-footer-tagline">Colores que inspiran.</span>
+      </a>
+      <div class="store-footer-links">
+        <strong>Enlaces rápidos</strong>
+        <a href="#inicio">Inicio</a>
+        <a href="#productos">Productos</a>
+        <a href="/user/login">Iniciar sesión</a>
+      </div>
+      <div class="store-footer-promise">
+        <strong>Color para tus ideas</strong>
+        <p>Calidad, asesoría y confianza para transformar cada espacio.</p>
+      </div>
+    </div>
+    {% endif %}
+    <p class="store-copyright">&copy; {% now "Y" %} Tornazul Pinturas. Todos los derechos reservados.</p>
+  </footer>
+
+<script src="{% static 'js/jquery-4.1.0.min.js' %}"></script>
+<script src="{% static 'js/bootstrap.bundle.js' %}"></script>
+<script src="{% static 'js/sweetalert2@11.js' %}"></script>
+{# JavaScript compilado desde TypeScript (frontend/src -> public/js/dist) #}
+<script type="module" src="{% static 'js/dist/main.js' %}"></script>
+</body>
+</html>

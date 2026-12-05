@@ -28,14 +28,14 @@ class Proveedor(models.Model):
 class producto(models.Model):
     nombre = models.CharField(max_length=30)
     precio = models.DecimalField(max_digits=10, decimal_places=2)
-    foto = models.CharField(max_length=100)
+    foto = models.ImageField(upload_to='productos/', max_length=100)
     cantidad = models.IntegerField()
     descripcion = models.CharField(max_length=150)
     fecha = models.DateField()
 
     Proveedor = models.ForeignKey(
         Proveedor,
-        on_delete=models.CASCADE
+        on_delete=models.PROTECT
     )
 
     # PROTECT: no deja borrar una categoría que tenga productos (módulo Catálogos)
@@ -51,3 +51,18 @@ class producto(models.Model):
         db_table = 'Producto'
         verbose_name = 'producto'
         verbose_name_plural = 'productos'
+
+
+class Servicio(models.Model):
+    nombre = models.CharField(max_length=100, unique=True)
+    descripcion = models.TextField()
+    imagen = models.ImageField(upload_to='servicios/')
+    activo = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ['nombre']
+        verbose_name = 'servicio'
+        verbose_name_plural = 'servicios'
+
+    def __str__(self):
+        return self.nombre
