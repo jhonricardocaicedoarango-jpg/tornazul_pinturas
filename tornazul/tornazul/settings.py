@@ -148,9 +148,12 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 
-STATICFILES_DIRS = [BASE_DIR / 'tornazul' / 'public']
+STATICFILES_DIRS = [
+    BASE_DIR / 'tornazul' / 'public',
+    BASE_DIR / 'public',
+]
 
 # Llaves primarias INT, igual que las tablas creadas en phpMyAdmin
 DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'
